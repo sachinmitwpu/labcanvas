@@ -105,5 +105,5 @@ button in the Inspector panel.
 
 - Early version: the core features work, but the interface is still being refined.
 - Icons are simplified schematics, not scientifically exact depictions.
-- No licence has been chosen for the LabCanvas code yet; the icon and font
-  licences above apply to those files.
+- The LabCanvas code is released under the MIT License (see `LICENSE`). The
+  icons and font keep their own licences listed above.
