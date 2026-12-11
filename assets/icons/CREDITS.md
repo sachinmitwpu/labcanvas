@@ -9,6 +9,11 @@ same credits in Help → Image credits.
 CC0 1.0. CC0 needs no attribution; the individual contributors are named
 in the manifest and in the app's credits dialog.
 
+## Bioicons (CC BY 4.0)
+
+1 icon from https://bioicons.com, licensed CC BY 4.0:
+- Zebrafish: credit DBCLS / CC-BY-4.0.
+
 ## Reactome Icon Library (CC BY 4.0)
 
 36 icons from https://reactome.org/icon-lib,
@@ -17,7 +22,7 @@ Individual icon designers are named in the manifest.
 
 ## DBCLS Togo Picture Gallery (CC BY 4.0)
 
-58 icons from the Togo Picture Gallery,
+57 icons from the Togo Picture Gallery,
 Database Center for Life Science (DBCLS).
 Required credit: © 2016 DBCLS TogoTV / CC-BY-4.0.
 https://dbarchive.biosciencedbc.jp/en/togo-pic/
