@@ -718,10 +718,10 @@ fn credits_modal(app: &mut App, ui: &mut egui::Ui) {
     );
     ui.add_space(10.0);
 
-    let mut by_source: BTreeMap<&str, usize> = BTreeMap::new();
+    let mut by_source: BTreeMap<(&str, &str), usize> = BTreeMap::new();
     let mut by_author: BTreeMap<(&str, &str), usize> = BTreeMap::new();
     for def in crate::icon_data::ICONS {
-        *by_source.entry(def.source).or_insert(0) += 1;
+        *by_source.entry((def.source, def.license)).or_insert(0) += 1;
         *by_author.entry((def.source, def.author)).or_insert(0) += 1;
     }
 
@@ -733,14 +733,9 @@ fn credits_modal(app: &mut App, ui: &mut egui::Ui) {
             ui.label(RichText::new("Licence").size(9.0).strong().color(theme::MUTED));
             ui.label(RichText::new("Icons").size(9.0).strong().color(theme::MUTED));
             ui.end_row();
-            for (source, count) in &by_source {
+            for ((source, licence), count) in &by_source {
                 ui.label(RichText::new(*source).size(10.5).strong().color(theme::TEXT));
-                let licence = if *source == "Bioicons" {
-                    "CC0 1.0"
-                } else {
-                    "CC BY 4.0"
-                };
-                ui.label(RichText::new(licence).size(10.0).color(theme::SUBTLE));
+                ui.label(RichText::new(*licence).size(10.0).color(theme::SUBTLE));
                 ui.label(RichText::new(count.to_string()).size(10.0).color(theme::MUTED));
                 ui.end_row();
             }
@@ -760,7 +755,7 @@ fn credits_modal(app: &mut App, ui: &mut egui::Ui) {
             );
             ui.label(
                 RichText::new(
-                    "Bioicons — bioicons.com (CC0 1.0; individual contributors listed below).",
+                    "Bioicons — bioicons.com (CC0 1.0; individual contributors listed below). Zebrafish: © DBCLS / CC-BY-4.0.",
                 )
                 .size(9.0)
                 .color(theme::SUBTLE),
