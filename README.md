@@ -1,9 +1,9 @@
 # LabCanvas
 
-LabCanvas is a free, open desktop tool for drawing life-science figures. It is a
-freeware alternative to BioRender-style illustration software: pick scientific
-icons from a built-in library, arrange them on a page with arrows and labels,
-and export a high-resolution PNG.
+LabCanvas is a free, open desktop tool for drawing life-science figures: pick
+scientific icons from a built-in library, arrange them on a page with arrows and
+labels, and export a high-resolution PNG. It's built for researchers and students
+who need clear figures without a paid subscription.
 
 ## What it does
 
