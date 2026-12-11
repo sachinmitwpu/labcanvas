@@ -8,8 +8,9 @@ Run from the app/ folder:
 The script downloads only openly licensed artwork, keeps the existing
 Bioicons set, adds figures from the Reactome Icon Library and the DBCLS
 Togo Picture Gallery, then regenerates assets/icons/manifest.json and
-src/icon_data.rs. Downloaded SVG files are cached, so a later run only
-refreshes the generated files.
+src/icon_data.rs. Every run downloads each icon again and compares it with
+the saved file; a saved file that doesn't match its source is replaced, and
+the run lists the files it replaced.
 """
 
 from __future__ import annotations
@@ -200,16 +201,30 @@ REACTOME = [
 ]
 
 
-def fetch(url: str, cache: Path | None = None) -> bytes:
-    if cache and cache.exists() and cache.stat().st_size > 200:
-        return cache.read_bytes()
+def fetch(url: str) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": "LabCanvas icon catalogue"})
     with urllib.request.urlopen(req, timeout=90) as response:
-        data = response.read()
-    if cache:
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_bytes(data)
+        return response.read()
+
+
+def normalize_svg(data: bytes) -> bytes:
+    # A few DBCLS files are UTF-16. Store every icon as UTF-8 so the SVG
+    # renderer reads it, and keep the XML declaration in step.
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        text = data.decode("utf-16")
+        text = re.sub(r'encoding="utf-16"', 'encoding="utf-8"', text, count=1, flags=re.I)
+        return text.encode("utf-8")
     return data
+
+
+def refresh_icon(url: str, target: Path, replaced: list[str]) -> None:
+    """Download an icon and save it unless the saved file already matches."""
+    data = normalize_svg(fetch(url))
+    if not target.exists() or target.read_bytes() != data:
+        if target.exists():
+            replaced.append(target.name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
 
 
 def rust_str(value: str) -> str:
@@ -256,6 +271,7 @@ def main() -> int:
 
     entries = []
     missing = []
+    replaced = []
     for key, title, category, name, bio_category in BIOICONS:
         meta = bio_lookup.get((bio_category, name))
         if meta is None:
@@ -267,7 +283,7 @@ def main() -> int:
             continue
         path = matches[0]
         target = ICONS / (key + ".svg")
-        fetch(BIO_RAW + urllib.parse.quote(path, safe="/"), target)
+        refresh_icon(BIO_RAW + urllib.parse.quote(path, safe="/"), target, replaced)
         author = bio_author(path)
         if author is None:
             missing.append(f"Bioicons author for {path}")
@@ -277,7 +293,7 @@ def main() -> int:
 
     for key, title, category, stem, designer in TOGO:
         target = ICONS / (key + ".svg")
-        fetch(TOGO_RAW + stem + ".svg", target)
+        refresh_icon(TOGO_RAW + stem + ".svg", target, replaced)
         entries.append(dict(key=key, title=title, category=category, author=designer,
                             license="CC BY 4.0", source="DBCLS TogoTV",
                             path=f"togo-pic/image/{stem}.svg", is_new=True))
@@ -287,7 +303,7 @@ def main() -> int:
         designers = re.findall(r'<person[^>]*role="designer"[^>]*>(.*?)</person>', xml, re.S)
         designer = re.sub(r"<[^>]+>", "", designers[0]).strip() if designers else "Reactome"
         target = ICONS / (key + ".svg")
-        fetch(REACTOME_RAW + icon_id + ".svg", target)
+        refresh_icon(REACTOME_RAW + icon_id + ".svg", target, replaced)
         entries.append(dict(key=key, title=title, category=category, author=designer,
                             license="CC BY 4.0", source="Reactome",
                             path=f"reactome_illustrations/icons/{icon_id}.svg", is_new=True))
@@ -309,6 +325,11 @@ def main() -> int:
                 missing.append(f"Bioicons author for {item['path']}")
                 continue
             item["author"] = author
+            if not item.get("is_new"):
+                # Icons kept from an earlier manifest are checked against
+                # their source too, not only the ones listed above.
+                refresh_icon(BIO_RAW + urllib.parse.quote(item["path"], safe="/"),
+                             ICONS / (item["key"] + ".svg"), replaced)
         item["bytes"] = (ICONS / (item["key"] + ".svg")).stat().st_size
     if missing:
         print("Missing sources:", *missing, sep="\n  ")
@@ -350,6 +371,9 @@ def main() -> int:
     RUST.write_text("\n".join(lines))
 
     write_credits(merged)
+    if replaced:
+        print(f"Replaced {len(replaced)} icon files that didn't match their source:",
+              *sorted(replaced), sep="\n  ")
     counts = {}
     for item in merged:
         counts[item["source"]] = counts.get(item["source"], 0) + 1
