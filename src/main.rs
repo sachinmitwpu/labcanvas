@@ -823,7 +823,7 @@ fn main() -> eframe::Result {
     }
 
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("LabCanvas — Open Science Illustrator")
+        .with_title("LabCanvas — open science illustrator")
         .with_inner_size([1440.0, 900.0])
         .with_min_inner_size([1080.0, 700.0]);
     if shot.is_some() {
