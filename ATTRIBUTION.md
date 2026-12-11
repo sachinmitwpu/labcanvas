@@ -2,7 +2,7 @@
 
 Every non-code asset in this repository is listed here with its title, author, source, licence and how it was made. LabCanvas ships no artwork, icons or fonts from proprietary products. The scientific icons are third-party material under open licences; the UI controls are drawn in code and have no file to list.
 
-Counts: 147 Bioicons (CC0-1.0), 36 Reactome (CC-BY-4.0), 58 DBCLS Togo Picture Gallery (CC-BY-4.0). Required notices are in `NOTICE`.
+Counts: 148 Bioicons (147 CC0-1.0, 1 CC-BY-4.0), 36 Reactome (CC-BY-4.0), 57 DBCLS Togo Picture Gallery (CC-BY-4.0). Required notices are in `NOTICE`.
 
 ## Fonts
 
@@ -23,9 +23,9 @@ Counts: 147 Bioicons (CC0-1.0), 36 Reactome (CC-BY-4.0), 58 DBCLS Togo Picture G
 
 Every icon was fetched by 2026-12-10 with `tools/build_icon_catalog.py`. Each one is pinned to the upstream revision it was checked against on 2026-12-11:
 
-- **Bioicons** (147): commit [`30f1dd7`](https://github.com/duerrsimon/bioicons/tree/30f1dd71314bf99d22668318769e5f91834660ee) (2026-11-18). Every file is byte-for-byte identical to the git blob at that commit, and its Source link points there.
+- **Bioicons** (148): commit [`30f1dd7`](https://github.com/duerrsimon/bioicons/tree/30f1dd71314bf99d22668318769e5f91834660ee) (2026-11-18). Every file is byte-for-byte identical to the git blob at that commit, and its Source link points there.
 - **Reactome** (36): commit [`1515550`](https://github.com/reactome/reactome_illustrations/tree/1515550198fb4001936dc3e69d50cb796d2af46b) (2026-11-24). Every file is byte-for-byte identical to the git blob at that commit, and its Source link points there.
-- **DBCLS Togo Picture Gallery** (58): the archive has no revisions, so each file is pinned by its archive date (the server's Last-Modified) and the SHA-256 of the file here. 56 are identical to the archive. `brain_anatomy.svg` is a UTF-8 conversion of the archive's UTF-16 file. `zebrafish.svg` is the wrong file and is flagged in its row.
+- **DBCLS Togo Picture Gallery** (57): the archive has no revisions, so each file is pinned by its archive date (the server's Last-Modified) and the SHA-256 of the file here. 56 are identical to the archive. `brain_anatomy.svg` is a UTF-8 conversion of the archive's UTF-16 file, which `tools/build_icon_catalog.py` makes the same way.
 
 | Asset | Title | Author | Source | Licence | Notes |
 |---|---|---|---|---|---|
@@ -268,5 +268,5 @@ Every icon was fetched by 2026-12-10 with `tools/build_icon_catalog.py`. Each on
 | `assets/icons/well_plate_6.svg` | 6-well plate | KeHan | [Bioicons](https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Cell_culture/KeHan/6_well_plate.svg) | CC0-1.0 |  |
 | `assets/icons/xenopus.svg` | Xenopus | ewaoz | [Bioicons](https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Animals/ewaoz/Xenopus_new.svg) | CC0-1.0 |  |
 | `assets/icons/yeast.svg` | Yeast cell | Ewa Oz | [Bioicons](https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Microbiology/Ewa-Oz/Yeast.svg) | CC0-1.0 |  |
-| `assets/icons/zebrafish.svg` | Zebrafish | riv7 | [DBCLS TogoTV](https://dbarchive.biosciencedbc.jp/data/togo-pic/image/201108_zebrafish.svg) | CC-BY-4.0 | Credit: © 2016 DBCLS TogoTV / CC-BY-4.0. **Wrong file:** this is a byte-for-byte copy of `assets/icons/alpaca.svg` (Bioicons, Ben Murrell, CC0-1.0), not the DBCLS zebrafish (archive file dated 2017-04-21, SHA-256 `a9c3b13a43ddd6bb003b8bfc4b211ac55a71a39a7b90c6323e879c7bed4a8c60`). To be replaced. |
+| `assets/icons/zebrafish.svg` | Zebrafish | DBCLS | [Bioicons](https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-by-4.0/Animals/DBCLS/zebrafish_simplified.svg) | CC-BY-4.0 | Credit: DBCLS / CC-BY-4.0. |
 | `assets/icons/zinc_finger.svg` | Zinc finger | Simon Dürr | [Bioicons](https://github.com/duerrsimon/bioicons/blob/30f1dd71314bf99d22668318769e5f91834660ee/static/icons/cc-0/Intracellular_components/Simon_Dürr/zincfinger.svg) | CC0-1.0 |  |
