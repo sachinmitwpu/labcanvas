@@ -98,6 +98,12 @@ BIOICONS = [
     ("liver_hcc", "Liver with tumour", "Organs & body", "liver_with_hcc", "Human_physiology"),
 ]
 
+# Bioicons artwork under CC BY 4.0; same fields as BIOICONS.
+BIOICONS_CC_BY = [
+    # DBCLS drawing; the Togo archive's own zebrafish file embeds a bitmap.
+    ("zebrafish", "Zebrafish", "Plants & animals", "zebrafish_simplified", "Animals"),
+]
+
 # key, title, category, Togo SVG stem, designer.
 TOGO = [
     ("brain_anatomy", "Brain", "Organs & body", "201704_brain", "Reiko Hagiwara"),
@@ -126,7 +132,6 @@ TOGO = [
     ("vein", "Vein", "Organs & body", "201405_vein", "riv7"),
     ("spinal_cord", "Spinal cord", "Organs & body", "201405_spinal", "riv7"),
     ("retina", "Retina", "Organs & body", "201405_retina", "riv7"),
-    ("zebrafish", "Zebrafish", "Plants & animals", "201108_zebrafish", "riv7"),
     ("medaka", "Medaka", "Plants & animals", "201108_medaka", "riv7"),
     ("rat", "Rat", "Plants & animals", "201109_rat", "riv7"),
     ("togo_xenopus", "Xenopus laevis", "Plants & animals", "201108_Xenopus_laevis", "riv7"),
@@ -245,21 +250,22 @@ def main() -> int:
     bio_lookup = {}
     bio_by_name = {}
     for item in bio_meta:
-        if item.get("license") != "cc-0":
+        lic = item.get("license")
+        if lic not in ("cc-0", "cc-by-4.0"):
             continue
-        bio_lookup.setdefault((item["category"], item["name"]), item)
-        bio_by_name.setdefault((item["category"], item["name"]), []).append(item)
+        bio_lookup.setdefault((lic, item["category"], item["name"]), item)
+        bio_by_name.setdefault((lic, item["category"], item["name"]), []).append(item)
 
     def folder_key(name: str) -> str:
         # Author folders write spaces as underscores; case can differ too.
         return unicodedata.normalize("NFC", name).replace(" ", "_").casefold()
 
     def bio_author(path: str) -> str | None:
-        # Bioicons paths are static/icons/cc-0/<category>/<author>/<name>.svg.
+        # Bioicons paths are static/icons/<licence>/<category>/<author>/<name>.svg.
         parts = path.split("/")
         if len(parts) != 6 or not parts[5].endswith(".svg"):
             return None
-        candidates = bio_by_name.get((parts[3], parts[5][: -len(".svg")]), [])
+        candidates = bio_by_name.get((parts[2], parts[3], parts[5][: -len(".svg")]), [])
         for meta in candidates:
             if folder_key(meta["author"]) == folder_key(parts[4]):
                 return meta["author"]
@@ -272,12 +278,16 @@ def main() -> int:
     entries = []
     missing = []
     replaced = []
-    for key, title, category, name, bio_category in BIOICONS:
-        meta = bio_lookup.get((bio_category, name))
+    bio_lists = [(BIOICONS, "cc-0", "CC0 1.0"), (BIOICONS_CC_BY, "cc-by-4.0", "CC BY 4.0")]
+    for key, title, category, name, bio_category, folder, licence in (
+        (*row, folder, licence) for rows, folder, licence in bio_lists for row in rows
+    ):
+        meta = bio_lookup.get((folder, bio_category, name))
         if meta is None:
             missing.append(f"Bioicons metadata for {name}")
             continue
-        matches = [p for p in bio_paths if p.split("/")[-1] == name + ".svg" and f"/{bio_category}/" in p]
+        matches = [p for p in bio_paths
+                   if p.split("/")[-1] == name + ".svg" and f"/{folder}/{bio_category}/" in p]
         if not matches:
             missing.append(f"Bioicons file for {name}")
             continue
@@ -289,7 +299,7 @@ def main() -> int:
             missing.append(f"Bioicons author for {path}")
             continue
         entries.append(dict(key=key, title=title, category=category, author=author,
-                            license="CC0 1.0", source="Bioicons", path=path, is_new=True))
+                            license=licence, source="Bioicons", path=path, is_new=True))
 
     for key, title, category, stem, designer in TOGO:
         target = ICONS / (key + ".svg")
@@ -393,14 +403,25 @@ def write_credits(items: list[dict]) -> None:
         "",
     ]
     if "Bioicons" in by_source:
+        bio_cc0 = [i for i in by_source["Bioicons"] if i["license"] == "CC0 1.0"]
+        bio_by = [i for i in by_source["Bioicons"] if i["license"] != "CC0 1.0"]
         lines += [
             "## Bioicons (CC0 1.0)",
             "",
-            f"{len(by_source['Bioicons'])} icons from https://bioicons.com, released under",
+            f"{len(bio_cc0)} icons from https://bioicons.com, released under",
             "CC0 1.0. CC0 needs no attribution; the individual contributors are named",
             "in the manifest and in the app's credits dialog.",
             "",
         ]
+        if bio_by:
+            lines += [
+                "## Bioicons (CC BY 4.0)",
+                "",
+                f"{len(bio_by)} icon{'' if len(bio_by) == 1 else 's'} from https://bioicons.com, "
+                "licensed CC BY 4.0:",
+                *(f"- {i['title']}: credit {i['author']} / CC-BY-4.0." for i in bio_by),
+                "",
+            ]
     if "Reactome" in by_source:
         lines += [
             "## Reactome Icon Library (CC BY 4.0)",
