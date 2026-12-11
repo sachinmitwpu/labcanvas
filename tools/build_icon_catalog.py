@@ -19,6 +19,7 @@ import io
 import json
 import re
 import sys
+import unicodedata
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -224,12 +225,34 @@ def main() -> int:
 
     tree = json.loads(fetch(BIO_TREE))
     bio_paths = [x["path"] for x in tree.get("tree", []) if x["path"].endswith(".svg")]
+    bio_path_set = set(bio_paths)
     bio_meta = json.loads(fetch(BIO_META))
     bio_lookup = {}
+    bio_by_name = {}
     for item in bio_meta:
         if item.get("license") != "cc-0":
             continue
         bio_lookup.setdefault((item["category"], item["name"]), item)
+        bio_by_name.setdefault((item["category"], item["name"]), []).append(item)
+
+    def folder_key(name: str) -> str:
+        # Author folders write spaces as underscores; case can differ too.
+        return unicodedata.normalize("NFC", name).replace(" ", "_").casefold()
+
+    def bio_author(path: str) -> str | None:
+        # Bioicons paths are static/icons/cc-0/<category>/<author>/<name>.svg.
+        parts = path.split("/")
+        if len(parts) != 6 or not parts[5].endswith(".svg"):
+            return None
+        candidates = bio_by_name.get((parts[3], parts[5][: -len(".svg")]), [])
+        for meta in candidates:
+            if folder_key(meta["author"]) == folder_key(parts[4]):
+                return meta["author"]
+        # A few upstream files are missing from icons.json. Bioicons stores every
+        # file under its author's folder, so that folder names the author.
+        if path in bio_path_set:
+            return parts[4].replace("_", " ")
+        return None
 
     entries = []
     missing = []
@@ -245,7 +268,11 @@ def main() -> int:
         path = matches[0]
         target = ICONS / (key + ".svg")
         fetch(BIO_RAW + urllib.parse.quote(path, safe="/"), target)
-        entries.append(dict(key=key, title=title, category=category, author=meta["author"],
+        author = bio_author(path)
+        if author is None:
+            missing.append(f"Bioicons author for {path}")
+            continue
+        entries.append(dict(key=key, title=title, category=category, author=author,
                             license="CC0 1.0", source="Bioicons", path=path, is_new=True))
 
     for key, title, category, stem, designer in TOGO:
@@ -274,7 +301,18 @@ def main() -> int:
     for item in merged:
         item.setdefault("source", "Bioicons")
         item.setdefault("is_new", False)
+        if item["source"] == "Bioicons":
+            # Icons kept from an earlier manifest also take their author from the
+            # Bioicons metadata, so a stale author (such as a category name) is replaced.
+            author = bio_author(item["path"])
+            if author is None:
+                missing.append(f"Bioicons author for {item['path']}")
+                continue
+            item["author"] = author
         item["bytes"] = (ICONS / (item["key"] + ".svg")).stat().st_size
+    if missing:
+        print("Missing sources:", *missing, sep="\n  ")
+        return 1
     MANIFEST.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n")
 
     lines = [
