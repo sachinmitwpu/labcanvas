@@ -1617,6 +1617,17 @@
     "bytes": 462876
   },
   {
+    "key": "zebrafish",
+    "title": "Zebrafish",
+    "category": "Plants & animals",
+    "author": "DBCLS",
+    "license": "CC BY 4.0",
+    "source": "Bioicons",
+    "path": "static/icons/cc-by-4.0/Animals/DBCLS/zebrafish_simplified.svg",
+    "is_new": true,
+    "bytes": 33558
+  },
+  {
     "key": "brain_anatomy",
     "title": "Brain",
     "category": "Organs & body",
@@ -1901,17 +1912,6 @@
     "path": "togo-pic/image/201405_retina.svg",
     "is_new": true,
     "bytes": 29012
-  },
-  {
-    "key": "zebrafish",
-    "title": "Zebrafish",
-    "category": "Plants & animals",
-    "author": "riv7",
-    "license": "CC BY 4.0",
-    "source": "DBCLS TogoTV",
-    "path": "togo-pic/image/201108_zebrafish.svg",
-    "is_new": true,
-    "bytes": 11546
   },
   {
     "key": "medaka",
