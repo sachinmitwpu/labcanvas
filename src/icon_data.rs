@@ -1485,6 +1485,16 @@ pub static ICONS: &[IconDef] = &[
         svg: include_bytes!("../assets/icons/liver_hcc.svg"),
     },
     IconDef {
+        key: "zebrafish",
+        title: "Zebrafish",
+        category: "Plants & animals",
+        author: "DBCLS",
+        license: "CC BY 4.0",
+        source: "Bioicons",
+        is_new: true,
+        svg: include_bytes!("../assets/icons/zebrafish.svg"),
+    },
+    IconDef {
         key: "brain_anatomy",
         title: "Brain",
         category: "Organs & body",
@@ -1743,16 +1753,6 @@ pub static ICONS: &[IconDef] = &[
         source: "DBCLS TogoTV",
         is_new: true,
         svg: include_bytes!("../assets/icons/retina.svg"),
-    },
-    IconDef {
-        key: "zebrafish",
-        title: "Zebrafish",
-        category: "Plants & animals",
-        author: "riv7",
-        license: "CC BY 4.0",
-        source: "DBCLS TogoTV",
-        is_new: true,
-        svg: include_bytes!("../assets/icons/zebrafish.svg"),
     },
     IconDef {
         key: "medaka",
