@@ -1,0 +1,29 @@
+LabCanvas
+Copyright (c) 2026 the LabCanvas contributors.
+Licensed under the MIT License (LICENSE).
+
+Third-party material
+
+This product bundles third-party material under its own licenses, listed below. The per-file
+list (title, author, source, license) is in ATTRIBUTION.md.
+
+Reactome Icon Library
+  36 icons, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  © CSHL, OICR and EBI. Source: https://reactome.org/icon-lib
+  Individual designers are named in ATTRIBUTION.md.
+
+DBCLS Togo Picture Gallery
+  58 icons, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  © 2016 DBCLS TogoTV / CC-BY-4.0. Source: https://dbarchive.biosciencedbc.jp/en/togo-pic/
+
+Bioicons
+  147 icons, CC0 1.0 (public domain dedication; no notice required).
+  Source: https://bioicons.com. Contributors are named in ATTRIBUTION.md.
+
+Inter
+  Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter).
+  SIL Open Font License 1.1; full text in assets/fonts/Inter-OFL.txt.
+
+egui default fonts (through the eframe dependency)
+  Ubuntu-Light (Ubuntu Font Licence 1.0), Hack (MIT and Bitstream Vera License),
+  Noto Emoji (SIL Open Font License 1.1), emoji-icon-font (MIT, Copyright (c) 2014 John Slegers).
